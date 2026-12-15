@@ -13,7 +13,7 @@ st.title("🏛️ PlanGrid: Document Verifier & UDCPR / BPMS Assistant")
 # साइडबारमध्ये API Key इनपुट
 with st.sidebar:
     st.header("⚙️ सेटिंग्ज (Settings)")
-    api_key = "तुमची_API_KEY_इथे_टाका"
+    api_key = st.text_input("Gemini API Key टाका:", type="password")
     st.info("सर्व क्षेत्रफळ व FSI आकडेमोड अचूक ३ दशांश स्थळांपर्यंत (0.000) मर्यादित ठेवली आहे.")
 
 # ---------------------------------------------------------
