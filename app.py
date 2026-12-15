@@ -69,8 +69,18 @@ with tab1:
     st.subheader("७/१२, खरेदीखत (Sale Deed) आणि लेआउट प्लॅन तपासा")
     st.write("PDF किंवा इमेज (JPG/PNG) स्वरूपात कागदपत्रे अपलोड करा. सर्व डेटा एकाच पेजवर व मीटरमध्ये सेट केला जाईल.")
 
-    uploaded_files = st.file_uploader(
-        "कागदपत्रे अपलोड करा (७/१२, Sale Deed, Layout Plan इ.)",
+    upload_mode = st.radio("कागदपत्रे कशी जोडायची?", ["📁 फाईल निवडा (PDF / Photo)", "📷 कॅमेऱ्याने थेट फोटो काढा"], horizontal=True)
+if upload_mode == "📁 फाईल निवडा (PDF / Photo)":
+    upload_mode = st.radio("कागदपत्रे कशी जोडायची?", ["📁 फाईल निवडा (PDF / Photo)", "📷 कॅमेऱ्याने थेट फोटो काढा"], horizontal=True)
+    if upload_mode == "📁 फाईल निवडा (PDF / Photo)":
+        uploaded_files = st.file_uploader(
+            "कागदपत्रे अपलोड करा (७/१२, Sale Deed, Layout Plan इ.)
+    else:
+        cam_img = st.camera_input("कागदपत्राचा स्पष्ट फोटो काढा (७/१२, खरेदीखत किंवा लेआउट)")
+        uploaded_files = [cam_img] if cam_img else []
+else:
+    cam_img = st.camera_input("कागदपत्राचा स्पष्ट फोटो काढा (७/१२, खरेदीखत किंवा लेआउट)")
+    uploaded_files = [cam_img] if cam_img else []",
         type=["pdf", "png", "jpg", "jpeg"],
         accept_multiple_files=True
     )
