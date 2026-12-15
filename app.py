@@ -1,3 +1,4 @@
+import time
 import streamlit as st
 from google import genai
 from google.genai import types
@@ -12,7 +13,7 @@ st.title("🏛️ PlanGrid: Document Verifier & UDCPR / BPMS Assistant")
 # साइडबारमध्ये API Key इनपुट
 with st.sidebar:
     st.header("⚙️ सेटिंग्ज (Settings)")
-    api_key = st.text_input("Gemini API Key टाका:", type="password")
+    api_key = "तुमची_API_KEY_इथे_टाका"
     st.info("सर्व क्षेत्रफळ व FSI आकडेमोड अचूक ३ दशांश स्थळांपर्यंत (0.000) मर्यादित ठेवली आहे.")
 
 # ---------------------------------------------------------
@@ -99,19 +100,37 @@ with tab1:
                     4. प्लॉटची लांबी-रुंदी आणि क्षेत्रफळ फूट (Sq.ft) मध्ये असल्यास ते अचूक मीटर (m) आणि चौरस मीटर (Sq.m) मध्ये रूपांतरित करा (सर्व आकडे ३ दशांश स्थळांपर्यंत round करा).
                     5. चतुर्सीमा (उत्तर, दक्षिण, पूर्व, पश्चिम), रोडची बाजू व रुंदी, आणि सर्व्हिस लेन अचूक काढा.
                     6. लेआउट प्लॅन (Layout Map) तपासून त्यातील सर्व्हे नंबर व प्लॉट नंबरनुसार हा प्लॉट लेआउटमध्ये नेमका कुठे आहे ते शोधा.
-                    सर्व माहिती स्वच्छ मराठीत (आणि तांत्रिक संज्ञा/नावे स्पष्टपणे) द्या.
+                    CRITICAL OUTPUT RULE: Even if the uploaded documents (7/12, Sale Deed, Layout) are in Marathi, you MUST transliterate and translate ALL extracted output-including owner names, purchaser names, mouje, taluka, district, boundaries (Chaturseema), layout location, and mismatch remarks-strictly into standard ENGLISH (Latin script) ONLY. Do NOT use Devanagari/Marathi script anywhere in the JSON values.
                     """
                     contents.append(prompt)
 
-                    response = client.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=contents,
-                        config=types.GenerateContentConfig(
-                            response_mime_type="application/json",
-                            response_schema=DocumentVerificationReport,
-                            temperature=0.1,
-                        ),
-                    )
+                    models_to_try = ['gemini-3.5-flash-lite', 'gemini-2.5-pro', 'gemini-2.0-flash']
+                    response = None
+                    last_error = None
+                    for model_name in models_to_try:
+                        for attempt in range(2):
+                            try:
+                                response = client.models.generate_content(
+                                    model=model_name,
+                                    contents=contents,
+                                    config=types.GenerateContentConfig(
+                                        response_mime_type='application/json',
+                                        response_schema=DocumentVerificationReport,
+                                        temperature=0.1,
+                                    ),
+                                )
+                                break
+                            except Exception as err:
+                                last_error = err
+                                if '503' in str(err) or 'UNAVAILABLE' in str(err):
+                                    time.sleep(3)
+                                    continue
+                                else:
+                                    break
+                        if response is not None:
+                            break
+                    if response is None:
+                        raise last_error
 
                     data = json.loads(response.text)
 
